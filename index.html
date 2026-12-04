@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-Do List</title>
+  <link rel="icon" href="paw.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Мои задачи</h1>
+
+    <div class="add">
+      <input id="input" type="text" placeholder="Новая задача..." maxlength="100">
+
+      <select id="userSelect">
+        <option value="">Загрузка...</option>
+      </select>
+
+      <select id="category">
+        <option value="Работа">Работа</option>
+        <option value="Дом">Дом</option>
+        <option value="Учеба">Учеба</option>
+      </select>
+
+      <select id="priority">
+        <option value="normal">Обычная</option>
+        <option value="important">Важно</option>
+        <option value="urgent">Срочно</option>
+      </select>
+
+      <button id="addBtn">Добавить</button>
+    </div>
+    <div class="hint">
+      <span id="error" class="error"></span>
+      <span id="charCount">0/100</span>
+    </div>
+
+    <div class="tools">
+      <input id="search" type="search" placeholder="Поиск...">
+      <select id="sort">
+        <option value="date">Сначала новые</option>
+        <option value="alpha">По алфавиту</option>
+        <option value="active">Сначала активные</option>
+      </select>
+    </div>
+
+    <div class="tools">
+      <button id="markAllBtn" class="light">Отметить все</button>
+      <button id="clearBtn" class="light">Удалить выполненные</button>
+    </div>
+
+    <p id="counter" class="counter"></p>
+    <p id="status" class="status"></p>
+
+    <ul id="list" class="list"></ul>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
