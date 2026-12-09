@@ -8,15 +8,33 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
+  <!-- Экран входа -->
+  <main class="app" id="login">
+    <h1>Вход</h1>
+
+    <div class="add">
+      <select id="loginUser">
+        <option value="">Загрузка...</option>
+      </select>
+      <input id="loginPass" type="password" placeholder="Пароль">
+      <button id="loginBtn">Войти</button>
+    </div>
+    <div class="hint">
+      <span id="loginError" class="error"></span>
+    </div>
+  </main>
+
+  <!-- Приложение (показывается после входа) -->
+  <main class="app" id="app" style="display:none">
     <h1>Мои задачи</h1>
+
+    <div class="tools">
+      <span>Пользователь: <b id="currentUser"></b></span>
+      <button id="logoutBtn" class="light">Сменить пользователя</button>
+    </div>
 
     <div class="add">
       <input id="input" type="text" placeholder="Новая задача..." maxlength="100">
-
-      <select id="userSelect">
-        <option value="">Загрузка...</option>
-      </select>
 
       <select id="category">
         <option value="Работа">Работа</option>
@@ -59,3 +77,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
