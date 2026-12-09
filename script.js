@@ -1,11 +1,21 @@
 var API_TODOS = "https://6b12ca4f346a7b14ea756203.mockapi.io/api1/todos";
 var API_USERS = "https://6b12ca4f346a7b14ea756203.mockapi.io/api1/users";
 var MAX = 100;
+var DEFAULT_PASSWORD = "1234"; // пароль, если у пользователя в API нет поля password
 
 var todos = [], usersList = [], searchQuery = "", sortOrder = "date", currentCategory = "all";
+var currentUser = null;
+
 var list = document.getElementById("list"), input = document.getElementById("input");
 var counter = document.getElementById("counter"), statusEl = document.getElementById("status");
 var errorEl = document.getElementById("error"), charCount = document.getElementById("charCount");
+
+var loginBox = document.getElementById("login");
+var appBox = document.getElementById("app");
+var loginUser = document.getElementById("loginUser");
+var loginPass = document.getElementById("loginPass");
+var loginError = document.getElementById("loginError");
+var currentUserEl = document.getElementById("currentUser");
 
 function save() {
   localStorage.setItem("todos", JSON.stringify(todos));
@@ -16,6 +26,51 @@ function getSaved() {
   return data ? JSON.parse(data) : null;
 }
 
+/* ---------- авторизация ---------- */
+
+function showLogin() {
+  currentUser = null;
+  sessionStorage.removeItem("userId");
+  if (appBox) appBox.style.display = "none";
+  if (loginBox) loginBox.style.display = "";
+  if (loginPass) loginPass.value = "";
+  if (loginError) loginError.textContent = "";
+}
+
+function showApp() {
+  if (loginBox) loginBox.style.display = "none";
+  if (appBox) appBox.style.display = "";
+  if (currentUserEl) currentUserEl.textContent = currentUser.name;
+  searchQuery = "";
+  var s = document.getElementById("search");
+  if (s) s.value = "";
+  render();
+}
+
+function login() {
+  var user = usersList.find(function(u) {
+    return String(u.id) === String(loginUser.value);
+  });
+  if (!user) {
+    loginError.textContent = "Выберите пользователя";
+    return;
+  }
+  var correct = user.password ? String(user.password) : DEFAULT_PASSWORD;
+  if (loginPass.value !== correct) {
+    loginError.textContent = "Неверный пароль";
+    return;
+  }
+  currentUser = user;
+  sessionStorage.setItem("userId", user.id);
+  showApp();
+}
+
+function logout() {
+  showLogin();
+}
+
+/* ---------- загрузка данных ---------- */
+
 function loadUsers() {
   fetch(API_USERS)
     .then(function(res) {
@@ -24,17 +79,24 @@ function loadUsers() {
     })
     .then(function(data) {
       usersList = data;
-      var select = document.getElementById("userSelect");
-      if (!select) return;
-      select.innerHTML = "";
+      loginUser.innerHTML = "";
       usersList.forEach(function(user) {
         var option = document.createElement("option");
         option.value = user.id;
         option.textContent = user.name;
-        select.appendChild(option);
+        loginUser.appendChild(option);
       });
+
+      // если уже входили в этой вкладке — не просим пароль заново при обновлении
+      var savedId = sessionStorage.getItem("userId");
+      var saved = usersList.find(function(u) { return String(u.id) === String(savedId); });
+      if (saved) {
+        currentUser = saved;
+        showApp();
+      }
     })
     .catch(function(err) {
+      loginError.textContent = "Не удалось загрузить пользователей";
       console.log("Не удалось загрузить пользователей:", err);
     });
 }
@@ -59,6 +121,15 @@ function loadTodos() {
     });
 }
 
+/* ---------- задачи текущего пользователя ---------- */
+
+function myTodos() {
+  if (!currentUser) return [];
+  return todos.filter(function(t) {
+    return String(t.userId) === String(currentUser.id);
+  });
+}
+
 function searchTasks(query) {
   searchQuery = query.trim().toLowerCase();
   render();
@@ -79,7 +150,7 @@ function setFilter(category) {
 }
 
 function getVisible() {
-  var result = todos.filter(function(t) {
+  var result = myTodos().filter(function(t) {
     return t.title.toLowerCase().includes(searchQuery) &&
       (currentCategory === "all" || t.category === currentCategory);
   });
@@ -115,25 +186,6 @@ function render() {
     var meta = document.createElement("div");
     meta.className = "meta";
 
-    if (todo.userId) {
-      var user = usersList.find(function(u) {
-        return String(u.id) === String(todo.userId);
-      });
-      if (user) {
-        var userSpan = document.createElement("span");
-        userSpan.className = "user-tag";
-
-        var img = document.createElement("img");
-        img.src = user.avatar;
-        img.className = "avatar";
-
-        var name = document.createElement("span");
-        name.textContent = user.name;
-        userSpan.append(img, name);
-        meta.appendChild(userSpan);
-      }
-    }
-
     if (todo.category) {
       var cat = document.createElement("span");
       cat.className = "category-tag";
@@ -161,7 +213,7 @@ function render() {
 
   if (counter) {
     counter.textContent = "Осталось: " +
-      todos.filter(function(t) { return !t.completed; }).length;
+      myTodos().filter(function(t) { return !t.completed; }).length;
   }
 }
 
@@ -173,12 +225,13 @@ function validateInput() {
   var title = input.value.trim();
   if (!title) return "Введите текст задачи";
   if (title.length > MAX) return "Максимум " + MAX + " символов";
-  if (todos.some(function(t) { return t.title.toLowerCase() === title.toLowerCase(); }))
+  if (myTodos().some(function(t) { return t.title.toLowerCase() === title.toLowerCase(); }))
     return "Такая задача уже есть";
   return "";
 }
 
 function addTodo() {
+  if (!currentUser) return;
   var error = validateInput();
   if (errorEl) errorEl.textContent = error;
   if (error) return;
@@ -186,7 +239,6 @@ function addTodo() {
   var title = input.value.trim();
   var categoryEl = document.getElementById("category");
   var priorityEl = document.getElementById("priority");
-  var userEl = document.getElementById("userSelect");
 
   fetch(API_TODOS, {
     method: "POST",
@@ -196,7 +248,7 @@ function addTodo() {
       completed: false,
       category: categoryEl ? categoryEl.value : "Работа",
       priority: priorityEl ? priorityEl.value : "normal",
-      userId: userEl ? userEl.value : "1"
+      userId: currentUser.id
     })
   })
     .then(function(res) { return res.json(); })
@@ -239,8 +291,9 @@ function deleteTodo(todo) {
 }
 
 function markAllDone() {
-  var allDone = todos.every(function(t) { return t.completed; });
-  todos.forEach(function(t) {
+  var mine = myTodos();
+  var allDone = mine.every(function(t) { return t.completed; });
+  mine.forEach(function(t) {
     t.completed = !allDone;
     sendPatch(t);
   });
@@ -249,13 +302,29 @@ function markAllDone() {
 }
 
 function clearCompleted() {
-  todos.filter(function(t) { return t.completed; }).forEach(sendDelete);
-  todos = todos.filter(function(t) { return !t.completed; });
+  var done = myTodos().filter(function(t) { return t.completed; });
+  done.forEach(sendDelete);
+  todos = todos.filter(function(t) { return done.indexOf(t) === -1; });
   save();
   render();
 }
 
+/* ---------- события ---------- */
+
 document.getElementById("addBtn").onclick = addTodo;
+
+var loginBtn = document.getElementById("loginBtn");
+if (loginBtn) loginBtn.onclick = login;
+if (loginPass) loginPass.onkeydown = function(e) {
+  if (e.key === "Enter") login();
+};
+if (loginUser) loginUser.onchange = function() {
+  loginError.textContent = "";
+  loginPass.value = "";
+};
+
+var logoutBtn = document.getElementById("logoutBtn");
+if (logoutBtn) logoutBtn.onclick = logout;
 
 var markAllBtn = document.getElementById("markAllBtn");
 if (markAllBtn) markAllBtn.onclick = markAllDone;
@@ -283,5 +352,10 @@ if (sortSelect) sortSelect.onchange = function(e) {
   sortTasks(e.target.value);
 };
 
+showLogin();
 loadUsers();
 loadTodos();
+
+
+
+
