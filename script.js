@@ -10,6 +10,25 @@ var SEED_TASKS = [
   { title: "Купить продукты", category: "Дом", priority: "urgent" }
 ];
 
+// иконки глаза (SVG, не зависят от шрифтов и эмодзи)
+var EYE_SHOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_HIDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+// забавные аватарки: берём user.avatar, а если его нет или он не грузится — генерируем по имени
+function fallbackAvatar(name) {
+  return "https://api.dicebear.com/9.x/fun-emoji/svg?seed=" + encodeURIComponent(name || "user");
+}
+
+function setAvatar(img, user) {
+  if (!img) return;
+  var name = user ? user.name : "";
+  img.onerror = function() {
+    img.onerror = null;
+    img.src = fallbackAvatar(name);
+  };
+  img.src = user && user.avatar ? user.avatar : fallbackAvatar(name);
+}
+
 var todos = [], usersList = [], searchQuery = "", sortOrder = "date", currentCategory = "all";
 var currentUser = null;
 
@@ -30,6 +49,10 @@ var regName = document.getElementById("regName");
 var regEmail = document.getElementById("regEmail");
 var regPass = document.getElementById("regPass");
 var regError = document.getElementById("regError");
+var regPass2 = document.getElementById("regPass2");
+var regAvatar = document.getElementById("regAvatar");
+var loginAvatar = document.getElementById("loginAvatar");
+var currentAvatar = document.getElementById("currentAvatar");
 
 function save() {
   localStorage.setItem("todos", JSON.stringify(todos));
@@ -63,13 +86,16 @@ function showRegister() {
   regName.value = "";
   regEmail.value = "";
   regPass.value = "";
+  regPass2.value = "";
   regError.textContent = "";
+  setAvatar(regAvatar, { name: "new user" });
 }
 
 function showApp() {
   hideAll();
   appBox.style.display = "";
   if (currentUserEl) currentUserEl.textContent = currentUser.name;
+  setAvatar(currentAvatar, currentUser);
   searchQuery = "";
   var s = document.getElementById("search");
   if (s) s.value = "";
@@ -93,6 +119,14 @@ function fillUsers(selectedId) {
     loginUser.appendChild(option);
   });
   if (selectedId !== undefined && selectedId !== "") loginUser.value = selectedId;
+  updateLoginAvatar();
+}
+
+function updateLoginAvatar() {
+  var user = usersList.find(function(u) {
+    return String(u.id) === String(loginUser.value);
+  });
+  setAvatar(loginAvatar, user || { name: "guest" });
 }
 
 /* ---------- авторизация ---------- */
@@ -130,10 +164,14 @@ function register() {
   var name = regName.value.trim();
   var email = regEmail.value.trim().toLowerCase();
   var pass = regPass.value;
+  var pass2 = regPass2.value;
 
   if (!name) return (regError.textContent = "Введите имя пользователя");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (regError.textContent = "Введите корректный email");
+  if (!email) return (regError.textContent = "Введите email");
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email))
+    return (regError.textContent = "Неверный формат email. Пример: name@mail.com");
   if (pass.length < 4) return (regError.textContent = "Пароль минимум 4 символа");
+  if (pass !== pass2) return (regError.textContent = "Пароли не совпадают");
 
   var nameTaken = usersList.some(function(u) {
     return (u.name || "").toLowerCase() === name.toLowerCase();
@@ -150,10 +188,10 @@ function register() {
   fetch(API_USERS, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: name, email: email, password: pass })
+    body: JSON.stringify({ name: name, email: email, password: pass, avatar: fallbackAvatar(name) })
   })
     .then(function(res) {
-      if (!res.ok) throw new Error("Ошибка API");
+      if (!res.ok) throw new Error("сервер вернул ошибку " + res.status);
       return res.json();
     })
     .then(function(user) {
@@ -161,8 +199,9 @@ function register() {
       fillUsers(user.id);
       enter(user); // сразу входим и создаём стартовые задачи
     })
-    .catch(function() {
-      regError.textContent = "Ошибка сети. Пользователь не создан.";
+    .catch(function(err) {
+      var reason = err.message === "Failed to fetch" ? "нет связи с сервером" : err.message;
+      regError.textContent = "Не удалось создать пользователя: " + reason;
     });
 }
 
@@ -444,11 +483,12 @@ document.getElementById("addBtn").onclick = addTodo;
 
 // глазок: показать / скрыть пароль
 document.querySelectorAll(".eye").forEach(function(btn) {
+  btn.innerHTML = EYE_SHOW;
   btn.onclick = function() {
     var field = document.getElementById(btn.dataset.target);
     var show = field.type === "password";
     field.type = show ? "text" : "password";
-    btn.textContent = show ? "🙈" : "👁";
+    btn.innerHTML = show ? EYE_HIDE : EYE_SHOW;
     btn.title = show ? "Скрыть пароль" : "Показать пароль";
   };
 });
@@ -462,6 +502,7 @@ if (loginPass) loginPass.onkeydown = function(e) {
 if (loginUser) loginUser.onchange = function() {
   loginError.textContent = "";
   loginPass.value = "";
+  updateLoginAvatar();
 };
 // смена режима: имя <-> email, выбранный пользователь остаётся тем же
 if (loginMode) loginMode.onchange = function() {
@@ -481,11 +522,15 @@ document.getElementById("toLogin").onclick = function(e) {
   fillUsers();
 };
 document.getElementById("regBtn").onclick = register;
-[regName, regEmail, regPass].forEach(function(el) {
+[regName, regEmail, regPass, regPass2].forEach(function(el) {
   el.onkeydown = function(e) {
     if (e.key === "Enter") register();
   };
-  el.oninput = function() { regError.textContent = ""; };
+  el.oninput = function() {
+    regError.textContent = "";
+    // аватарка в регистрации меняется вместе с именем
+    if (el === regName) setAvatar(regAvatar, { name: regName.value.trim() || "new user" });
+  };
 });
 
 var logoutBtn = document.getElementById("logoutBtn");
@@ -520,6 +565,4 @@ if (sortSelect) sortSelect.onchange = function(e) {
 showLogin();
 // сначала грузим пользователей и задачи, потом восстанавливаем сессию
 Promise.all([loadUsers(), loadTodos()]).then(restoreSession);
-
-
 
