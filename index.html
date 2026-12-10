@@ -13,15 +13,42 @@
     <h1>Вход</h1>
 
     <div class="add">
+      <select id="loginMode">
+        <option value="name">Войти по имени</option>
+        <option value="email">Войти по email</option>
+      </select>
       <select id="loginUser">
         <option value="">Загрузка...</option>
       </select>
-      <input id="loginPass" type="password" placeholder="Пароль">
+      <div class="pass-wrap">
+        <input id="loginPass" type="password" placeholder="Пароль">
+        <button type="button" class="eye" data-target="loginPass" title="Показать пароль">👁</button>
+      </div>
       <button id="loginBtn">Войти</button>
     </div>
     <div class="hint">
       <span id="loginError" class="error"></span>
     </div>
+    <p class="switch">Нет аккаунта? <a href="#" id="toRegister">Зарегистрироваться</a></p>
+  </main>
+
+  <!-- Регистрация -->
+  <main class="app" id="register" style="display:none">
+    <h1>Регистрация</h1>
+
+    <div class="add">
+      <input id="regName" type="text" placeholder="Имя пользователя" maxlength="30">
+      <input id="regEmail" type="email" placeholder="Email">
+      <div class="pass-wrap">
+        <input id="regPass" type="password" placeholder="Пароль (минимум 4 символа)">
+        <button type="button" class="eye" data-target="regPass" title="Показать пароль">👁</button>
+      </div>
+      <button id="regBtn">Создать</button>
+    </div>
+    <div class="hint">
+      <span id="regError" class="error"></span>
+    </div>
+    <p class="switch">Уже есть аккаунт? <a href="#" id="toLogin">Войти</a></p>
   </main>
 
   <!-- Приложение (показывается после входа) -->
@@ -77,4 +104,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-
