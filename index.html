@@ -6,11 +6,32 @@
   <title>To-Do List</title>
   <link rel="icon" href="paw.png">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* стили новых элементов (самодостаточные, style.css трогать не нужно) */
+    .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #eee; flex: none; }
+    .avatar.big { width: 80px; height: 80px; }
+    .avatar-row { display: flex; justify-content: center; margin-bottom: 12px; }
+    .user-box { display: flex; align-items: center; gap: 8px; }
+    .add .pass-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 140px; }
+    .add .pass-wrap input { width: 100%; box-sizing: border-box; padding-right: 44px; }
+    .add .pass-wrap .eye {
+      position: absolute !important; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 32px !important; height: 32px !important; padding: 4px !important; margin: 0 !important;
+      background: transparent !important; border: none !important; box-shadow: none !important;
+      color: #666 !important; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .eye svg { width: 20px; height: 20px; pointer-events: none; }
+    .form-error { color: #d33; min-height: 1.2em; margin: 8px 0 0; font-size: 14px; }
+    .switch { margin-top: 12px; text-align: center; font-size: 14px; }
+    .switch a { color: inherit; font-weight: 600; }
+  </style>
 </head>
 <body>
   <!-- Экран входа -->
   <main class="app" id="login">
     <h1>Вход</h1>
+
+    <div class="avatar-row"><img id="loginAvatar" class="avatar big" alt=""></div>
 
     <div class="add">
       <select id="loginMode">
@@ -22,13 +43,11 @@
       </select>
       <div class="pass-wrap">
         <input id="loginPass" type="password" placeholder="Пароль">
-        <button type="button" class="eye" data-target="loginPass" title="Показать пароль">👁</button>
+        <button type="button" class="eye" data-target="loginPass" title="Показать пароль"></button>
       </div>
       <button id="loginBtn">Войти</button>
     </div>
-    <div class="hint">
-      <span id="loginError" class="error"></span>
-    </div>
+    <p id="loginError" class="form-error"></p>
     <p class="switch">Нет аккаунта? <a href="#" id="toRegister">Зарегистрироваться</a></p>
   </main>
 
@@ -36,18 +55,22 @@
   <main class="app" id="register" style="display:none">
     <h1>Регистрация</h1>
 
+    <div class="avatar-row"><img id="regAvatar" class="avatar big" alt=""></div>
+
     <div class="add">
       <input id="regName" type="text" placeholder="Имя пользователя" maxlength="30">
-      <input id="regEmail" type="email" placeholder="Email">
+      <input id="regEmail" type="email" placeholder="Email (name@mail.com)">
       <div class="pass-wrap">
         <input id="regPass" type="password" placeholder="Пароль (минимум 4 символа)">
-        <button type="button" class="eye" data-target="regPass" title="Показать пароль">👁</button>
+        <button type="button" class="eye" data-target="regPass" title="Показать пароль"></button>
+      </div>
+      <div class="pass-wrap">
+        <input id="regPass2" type="password" placeholder="Повторите пароль">
+        <button type="button" class="eye" data-target="regPass2" title="Показать пароль"></button>
       </div>
       <button id="regBtn">Создать</button>
     </div>
-    <div class="hint">
-      <span id="regError" class="error"></span>
-    </div>
+    <p id="regError" class="form-error"></p>
     <p class="switch">Уже есть аккаунт? <a href="#" id="toLogin">Войти</a></p>
   </main>
 
@@ -56,7 +79,10 @@
     <h1>Мои задачи</h1>
 
     <div class="tools">
-      <span>Пользователь: <b id="currentUser"></b></span>
+      <span class="user-box">
+        <img id="currentAvatar" class="avatar" alt="">
+        <span>Пользователь: <b id="currentUser"></b></span>
+      </span>
       <button id="logoutBtn" class="light">Сменить пользователя</button>
     </div>
 
