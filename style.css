@@ -1,216 +1,314 @@
+/* ---------- база ---------- */
+:root {
+  --bg: #eaf1ef;
+  --card: #ffffff;
+  --ink: #1f2a2e;
+  --muted: #6b7b80;
+  --line: #dbe5e2;
+  --accent: #0f766e;
+  --accent-dark: #0b5c56;
+  --important: #e8a317;
+  --urgent: #d9443a;
+  --radius: 10px;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #fff;
-  color: #333;
-  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  padding: 32px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 .app {
   max-width: 560px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(20, 50, 45, 0.08);
 }
 
-h1 { color: #e91e63; margin: 0 0 20px; }
-
-/* --- Общие поля и кнопки --- */
-input[type="text"], input[type="search"], select {
-  padding: 11px 14px;
-  border: 1px solid #f8bbd0;
-  border-radius: 12px;
-  font-size: 15px;
-  font-family: inherit;
-  color: #333;
-  background: #fff;
-  outline: none;
-  min-width: 0;
-}
-input[type="text"]:focus, input[type="search"]:focus, select:focus {
-  border-color: #e91e63;
-  box-shadow: 0 0 0 3px #fce4ec;
+h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
 }
 
-/* Селекты со своей розовой стрелкой */
+/* ---------- поля и кнопки ---------- */
+input,
+select,
+button {
+  font: inherit;
+  height: 42px;
+  border-radius: var(--radius);
+}
+
+input,
 select {
-  appearance: none;
-  padding-right: 34px;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23e91e63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
 }
-select:hover { border-color: #f48fb1; }
+
+input::placeholder { color: #9aa8ac; }
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
 
 button {
-  background: #e91e63;
-  color: #fff;
-  border: none;
-  border-radius: 12px;
   padding: 0 18px;
-  font-size: 16px;
-  font-family: inherit;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s;
 }
-button:hover { background: #c2185b; }
 
-/* --- Форма добавления: карточка с сеткой --- */
-.add {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+button:hover { background: var(--accent-dark); }
+
+button:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.35);
+  outline-offset: 2px;
+}
+
+button.light {
+  background: #f0f5f4;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+
+button.light:hover { background: #e3ecea; }
+
+/* ---------- формы и панели ---------- */
+.add,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 14px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 1px 6px rgba(233, 30, 99, 0.18);
+  margin-bottom: 10px;
 }
-.add input[type="text"] { grid-column: 1 / -1; font-size: 16px; }
-.add button { grid-column: 1 / -1; padding: 12px; }
 
-/* Подсказки под формой */
+.tools { align-items: center; justify-content: space-between; }
+
+.add input[type="text"],
+.tools input[type="search"] { flex: 1 1 160px; min-width: 0; }
+
+#app .add input[type="text"] { flex-basis: 100%; }
+#app .add select { flex: 1 1 110px; }
+#app .add button { flex: 1 1 110px; }
+
+.tools select { flex: 0 0 auto; }
+
+/* экраны входа и регистрации: поля в столбик */
+#login .add,
+#register .add {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+#login .add > *,
+#register .add > * { width: 100%; }
+
+#login .add button,
+#register .add button { margin-top: 4px; }
+
 .hint {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  margin-bottom: 14px;
   font-size: 13px;
-  color: #999;
-  margin: 6px 4px 0;
+  color: var(--muted);
 }
-.error { color: #d81b60; }
 
-/* --- Поиск, сортировка, кнопки --- */
-.tools { display: flex; gap: 8px; margin-top: 12px; }
-.tools input, .tools select { flex: 1; }
-
-button.light {
-  flex: 1;
-  background: #fce4ec;
-  color: #c2185b;
-  padding: 10px 12px;
+.error,
+.form-error {
+  color: var(--urgent);
   font-size: 14px;
 }
-button.light:hover { background: #f8bbd0; }
 
-.counter { color: #e91e63; font-weight: 600; margin: 16px 0 4px; }
-.status { color: #999; font-size: 14px; margin: 0 0 8px; }
+.form-error {
+  min-height: 20px;
+  margin: 8px 0 0;
+  text-align: center;
+}
 
-/* --- Карточки задач --- */
-.list { list-style: none; margin: 0; padding: 0; }
+.switch {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.switch a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch a:hover { text-decoration: underline; }
+
+/* ---------- пароль с глазком ---------- */
+.pass-wrap { position: relative; }
+
+.pass-wrap input {
+  width: 100%;
+  padding-right: 46px;
+}
+
+.pass-wrap .eye {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--muted);
+}
+
+.pass-wrap .eye:hover { background: #eef3f2; color: var(--ink); }
+.eye svg { width: 20px; height: 20px; pointer-events: none; }
+
+/* ---------- аватарки ---------- */
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e3ecea;
+  flex: none;
+}
+
+.avatar.big { width: 84px; height: 84px; }
+
+.avatar-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- список задач ---------- */
+.counter {
+  margin: 14px 0 4px;
+  font-weight: 600;
+}
+
+.status {
+  min-height: 18px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .card {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
-  border-radius: 12px;
-  border-left: 4px solid #f8bbd0; /* цвет полоски зависит от приоритета */
   padding: 12px 14px;
-  margin-bottom: 10px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: var(--radius);
 }
-.card:hover { background: #fff0f5; }
-.card.important { border-left-color: #f06292; }
-.card.urgent { border-left-color: #c2185b; }
+
+.card.important { border-left-color: var(--important); }
+.card.urgent { border-left-color: var(--urgent); }
 
 .card input[type="checkbox"] {
   width: 20px;
   height: 20px;
-  accent-color: #e91e63;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.card .body { flex: 1; min-width: 0; }
-.card .title { display: block; word-break: break-word; }
-.card.done .title { text-decoration: line-through; color: #aaa; }
-
-/* Метки под текстом задачи */
-.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.chip {
-  font-size: 12px;
-  padding: 2px 10px;
-  border-radius: 20px;
-  background: #fce4ec;
-  color: #c2185b;
-}
-.chip.user { background: #f5f5f5; color: #777; }
-.chip.important { background: #f8bbd0; }
-.chip.urgent { background: #e91e63; color: #fff; }
-
-.card .del {
-  background: transparent;
-  color: #e91e63;
-  font-size: 22px;
-  padding: 0 6px;
-}
-.card .del:hover { background: #fce4ec; }
-
-/* --- Мобильные --- */
-@media (max-width: 480px) {
-  .add { grid-template-columns: 1fr 1fr; }
-  #userSelect { grid-column: 1 / -1; } /* пользователь на всю ширину */
-}
-
-/* Блок пользователя в карточке */
-.user-tag {
-  display: flex;
-  align-items: center;
-  gap: 12px;              /* Расстояние между картинкой и текстом */
-  background: transparent; /* Убрали серый фон */
+  flex: none;
   padding: 0;
-  font-size: 16px;        /* Шрифт крупнее */
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 10px;    /* Отступ снизу */
-}
-
-/* Квадратная картинка */
-.avatar {
-  width: 150px !important;   /* Ширина квадрата */
-  height: 150px !important;  /* Высота квадрата */
-  border-radius: 12px;      /* Слегка скругляем углы (если нужен идеальный квадрат, поставьте 0) */
-  object-fit: cover;        /* Картинка не сплющится */
-  display: block;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* Добавили тень для объема */
-}
-
-
-/* ---- добавить в конец style.css ---- */
-
-/* поле пароля с глазком */
-.pass-wrap {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-width: 140px;
-}
-
-.pass-wrap input {
-  width: 100%;
-  padding-right: 40px;
-}
-
-.pass-wrap .eye {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  padding: 4px 8px;
-  font-size: 18px;
-  line-height: 1;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
-/* ссылки "Зарегистрироваться" / "Войти" */
-.switch {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 14px;
+.content {
+  flex: 1;
+  min-width: 0;
 }
 
-.switch a {
-  color: inherit;
+.title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.category-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e3f1ef;
+  color: var(--accent-dark);
   font-weight: 600;
+}
+
+.card.done .title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.card.done { background: #f7faf9; }
+
+.del {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.del:hover { background: #fdeceb; color: var(--urgent); }
+
+/* ---------- телефоны ---------- */
+@media (max-width: 480px) {
+  body { padding: 12px 8px; }
+  .app { padding: 20px 16px; }
+  h1 { font-size: 24px; }
 }
