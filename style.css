@@ -1,15 +1,15 @@
 /* ---------- база ---------- */
 :root {
-  --bg: #fdeef4;
-  --card: #ffffff;
-  --ink: #3a2530;
-  --muted: #8a6b78;
-  --line: #f3d7e3;
-  --accent: #d6336c;
-  --accent-dark: #b02458;
-  --important: #e8a317;
-  --urgent: #c92a2a;
-  --radius: 10px;
+  --bg: #ffd9e8;
+  --card: #fff5f9;
+  --ink: #4a1931;
+  --muted: #9e5c7b;
+  --line: #f7bdd6;
+  --accent: #e64980;
+  --accent-dark: #c2255c;
+  --important: #f06595;
+  --urgent: #a61e4d;
+  --radius: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +18,7 @@ body {
   margin: 0;
   min-height: 100vh;
   padding: 32px 16px;
-  background: var(--bg);
+  background: linear-gradient(135deg, #ffe3ee 0%, #ffc2db 100%);
   color: var(--ink);
   font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   font-size: 16px;
@@ -31,8 +31,8 @@ body {
   padding: 28px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(120, 30, 70, 0.10);
+  border-radius: 18px;
+  box-shadow: 0 10px 34px rgba(194, 37, 92, 0.16);
 }
 
 h1 {
@@ -40,6 +40,7 @@ h1 {
   font-size: 28px;
   font-weight: 700;
   text-align: center;
+  color: var(--accent-dark);
 }
 
 /* ---------- поля и кнопки ---------- */
@@ -55,19 +56,19 @@ input,
 select {
   padding: 0 12px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: #fffafd;
   color: var(--ink);
 }
 
 input { min-width: 0; text-overflow: ellipsis; }
 
-input::placeholder { color: #b79aa8; opacity: 1; }
+input::placeholder { color: #c487a4; opacity: 1; }
 
 input:focus,
 select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.18);
+  box-shadow: 0 0 0 3px rgba(230, 73, 128, 0.22);
 }
 
 button {
@@ -77,24 +78,24 @@ button {
   color: #fff;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.1s;
 }
 
 button:hover { background: var(--accent-dark); }
 
 button:focus-visible {
-  outline: 3px solid rgba(214, 51, 108, 0.35);
+  outline: 3px solid rgba(230, 73, 128, 0.4);
   outline-offset: 2px;
 }
 
 button.light {
-  background: #fdf0f5;
-  color: var(--ink);
+  background: #ffe3ee;
+  color: var(--accent-dark);
   border: 1px solid var(--line);
   font-weight: 500;
 }
 
-button.light:hover { background: #f9dfe9; }
+button.light:hover { background: #ffcce0; }
 
 /* ---------- формы и панели ---------- */
 .add,
@@ -206,7 +207,7 @@ button.light:hover { background: #f9dfe9; }
   color: var(--muted);
 }
 
-.pass-wrap .eye:hover { background: #fbe6ee; color: var(--ink); }
+.pass-wrap .eye:hover { background: #ffd6e7; color: var(--ink); }
 .eye svg { width: 20px; height: 20px; pointer-events: none; }
 
 /* ---------- аватарки ---------- */
@@ -215,7 +216,8 @@ button.light:hover { background: #f9dfe9; }
   height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  background: #f9dfe9;
+  background: #ffcce0;
+  border: 2px solid var(--line);
   flex: none;
 }
 
@@ -238,6 +240,7 @@ button.light:hover { background: #f9dfe9; }
 .counter {
   margin: 14px 0 4px;
   font-weight: 600;
+  color: var(--accent-dark);
 }
 
 .status {
@@ -261,9 +264,9 @@ button.light:hover { background: #f9dfe9; }
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: #fff;
+  background: #fffafd;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--line);
+  border-left: 4px solid #f59ec2;
   border-radius: var(--radius);
 }
 
@@ -301,7 +304,7 @@ button.light:hover { background: #f9dfe9; }
 .category-tag {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #fde1ec;
+  background: #ffd1e4;
   color: var(--accent-dark);
   font-weight: 600;
 }
@@ -311,7 +314,7 @@ button.light:hover { background: #f9dfe9; }
   color: var(--muted);
 }
 
-.card.done { background: #fff7fa; }
+.card.done { background: #ffeaf2; }
 
 .del {
   flex: none;
@@ -324,7 +327,7 @@ button.light:hover { background: #f9dfe9; }
   line-height: 1;
 }
 
-.del:hover { background: #fdeceb; color: var(--urgent); }
+.del:hover { background: #ffd1e4; color: var(--urgent); }
 
 /* ---------- телефоны ---------- */
 @media (max-width: 480px) {
@@ -332,3 +335,4 @@ button.light:hover { background: #f9dfe9; }
   .app { padding: 20px 16px; }
   h1 { font-size: 24px; }
 }
+
