@@ -1,14 +1,14 @@
 /* ---------- база ---------- */
 :root {
-  --bg: #eaf1ef;
+  --bg: #fdeef4;
   --card: #ffffff;
-  --ink: #1f2a2e;
-  --muted: #6b7b80;
-  --line: #dbe5e2;
-  --accent: #0f766e;
-  --accent-dark: #0b5c56;
+  --ink: #3a2530;
+  --muted: #8a6b78;
+  --line: #f3d7e3;
+  --accent: #d6336c;
+  --accent-dark: #b02458;
   --important: #e8a317;
-  --urgent: #d9443a;
+  --urgent: #c92a2a;
   --radius: 10px;
 }
 
@@ -32,7 +32,7 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(20, 50, 45, 0.08);
+  box-shadow: 0 8px 30px rgba(120, 30, 70, 0.10);
 }
 
 h1 {
@@ -61,13 +61,13 @@ select {
 
 input { min-width: 0; text-overflow: ellipsis; }
 
-input::placeholder { color: #8a999d; opacity: 1; }
+input::placeholder { color: #b79aa8; opacity: 1; }
 
 input:focus,
 select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.18);
 }
 
 button {
@@ -83,18 +83,18 @@ button {
 button:hover { background: var(--accent-dark); }
 
 button:focus-visible {
-  outline: 3px solid rgba(15, 118, 110, 0.35);
+  outline: 3px solid rgba(214, 51, 108, 0.35);
   outline-offset: 2px;
 }
 
 button.light {
-  background: #f0f5f4;
+  background: #fdf0f5;
   color: var(--ink);
   border: 1px solid var(--line);
   font-weight: 500;
 }
 
-button.light:hover { background: #e3ecea; }
+button.light:hover { background: #f9dfe9; }
 
 /* ---------- формы и панели ---------- */
 .add,
@@ -206,7 +206,7 @@ button.light:hover { background: #e3ecea; }
   color: var(--muted);
 }
 
-.pass-wrap .eye:hover { background: #eef3f2; color: var(--ink); }
+.pass-wrap .eye:hover { background: #fbe6ee; color: var(--ink); }
 .eye svg { width: 20px; height: 20px; pointer-events: none; }
 
 /* ---------- аватарки ---------- */
@@ -215,7 +215,7 @@ button.light:hover { background: #e3ecea; }
   height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  background: #e3ecea;
+  background: #f9dfe9;
   flex: none;
 }
 
@@ -301,7 +301,7 @@ button.light:hover { background: #e3ecea; }
 .category-tag {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #e3f1ef;
+  background: #fde1ec;
   color: var(--accent-dark);
   font-weight: 600;
 }
@@ -311,7 +311,7 @@ button.light:hover { background: #e3ecea; }
   color: var(--muted);
 }
 
-.card.done { background: #f7faf9; }
+.card.done { background: #fff7fa; }
 
 .del {
   flex: none;
