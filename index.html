@@ -40,15 +40,16 @@
 
     <div class="add">
       <input id="regName" type="text" placeholder="Имя пользователя" maxlength="30">
-      <input id="regEmail" type="email" placeholder="Email (name@mail.com)">
+      <input id="regEmail" type="email" placeholder="Email">
       <div class="pass-wrap">
-        <input id="regPass" type="password" placeholder="Пароль (минимум 4 символа)">
+        <input id="regPass" type="password" placeholder="Пароль">
         <button type="button" class="eye" data-target="regPass" title="Показать пароль"></button>
       </div>
       <div class="pass-wrap">
         <input id="regPass2" type="password" placeholder="Повторите пароль">
         <button type="button" class="eye" data-target="regPass2" title="Показать пароль"></button>
       </div>
+      <p class="field-hint">Пароль: минимум 4 символа. Email: name@mail.com</p>
       <button id="regBtn">Создать</button>
     </div>
     <p id="regError" class="form-error"></p>
