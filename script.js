@@ -3,6 +3,13 @@ var API_USERS = "https://6b12ca4f346a7b14ea756203.mockapi.io/api1/users";
 var MAX = 100;
 var DEFAULT_PASSWORD = "1234"; // пароль, если у пользователя в API нет поля password
 
+// стартовые задачи для каждого пользователя
+var SEED_TASKS = [
+  { title: "Познакомиться с приложением", category: "Учеба", priority: "normal" },
+  { title: "Составить план на неделю", category: "Работа", priority: "important" },
+  { title: "Купить продукты", category: "Дом", priority: "urgent" }
+];
+
 var todos = [], usersList = [], searchQuery = "", sortOrder = "date", currentCategory = "all";
 var currentUser = null;
 
@@ -11,11 +18,18 @@ var counter = document.getElementById("counter"), statusEl = document.getElement
 var errorEl = document.getElementById("error"), charCount = document.getElementById("charCount");
 
 var loginBox = document.getElementById("login");
+var registerBox = document.getElementById("register");
 var appBox = document.getElementById("app");
+var loginMode = document.getElementById("loginMode");
 var loginUser = document.getElementById("loginUser");
 var loginPass = document.getElementById("loginPass");
 var loginError = document.getElementById("loginError");
 var currentUserEl = document.getElementById("currentUser");
+
+var regName = document.getElementById("regName");
+var regEmail = document.getElementById("regEmail");
+var regPass = document.getElementById("regPass");
+var regError = document.getElementById("regError");
 
 function save() {
   localStorage.setItem("todos", JSON.stringify(todos));
@@ -26,26 +40,62 @@ function getSaved() {
   return data ? JSON.parse(data) : null;
 }
 
-/* ---------- авторизация ---------- */
+/* ---------- переключение экранов ---------- */
+
+function hideAll() {
+  if (loginBox) loginBox.style.display = "none";
+  if (registerBox) registerBox.style.display = "none";
+  if (appBox) appBox.style.display = "none";
+}
 
 function showLogin() {
   currentUser = null;
   sessionStorage.removeItem("userId");
-  if (appBox) appBox.style.display = "none";
-  if (loginBox) loginBox.style.display = "";
-  if (loginPass) loginPass.value = "";
-  if (loginError) loginError.textContent = "";
+  hideAll();
+  loginBox.style.display = "";
+  loginPass.value = "";
+  loginError.textContent = "";
+}
+
+function showRegister() {
+  hideAll();
+  registerBox.style.display = "";
+  regName.value = "";
+  regEmail.value = "";
+  regPass.value = "";
+  regError.textContent = "";
 }
 
 function showApp() {
-  if (loginBox) loginBox.style.display = "none";
-  if (appBox) appBox.style.display = "";
+  hideAll();
+  appBox.style.display = "";
   if (currentUserEl) currentUserEl.textContent = currentUser.name;
   searchQuery = "";
   var s = document.getElementById("search");
   if (s) s.value = "";
   render();
 }
+
+/* ---------- список пользователей в форме входа ---------- */
+
+// Один и тот же пользователь (value = id) показывается либо по имени, либо по email
+function fillUsers(selectedId) {
+  var byEmail = loginMode.value === "email";
+  loginUser.innerHTML = "";
+  usersList.forEach(function(user) {
+    var option = document.createElement("option");
+    option.value = user.id;
+    if (byEmail) {
+      option.textContent = user.email ? user.email : user.name + " (нет email)";
+    } else {
+      option.textContent = user.name;
+    }
+    loginUser.appendChild(option);
+  });
+  if (selectedId !== undefined && selectedId !== "") loginUser.value = selectedId;
+}
+
+/* ---------- авторизация ---------- */
 
 function login() {
   var user = usersList.find(function(u) {
@@ -60,40 +110,114 @@ function login() {
     loginError.textContent = "Неверный пароль";
     return;
   }
+  enter(user);
+}
+
+function enter(user) {
   currentUser = user;
   sessionStorage.setItem("userId", user.id);
-  showApp();
+  ensureTasks(user).then(showApp);
 }
 
 function logout() {
   showLogin();
+  fillUsers();
+}
+
+/* ---------- регистрация ---------- */
+
+function register() {
+  var name = regName.value.trim();
+  var email = regEmail.value.trim().toLowerCase();
+  var pass = regPass.value;
+
+  if (!name) return (regError.textContent = "Введите имя пользователя");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (regError.textContent = "Введите корректный email");
+  if (pass.length < 4) return (regError.textContent = "Пароль минимум 4 символа");
+
+  var nameTaken = usersList.some(function(u) {
+    return (u.name || "").toLowerCase() === name.toLowerCase();
+  });
+  if (nameTaken) return (regError.textContent = "Такое имя уже занято");
+
+  var emailTaken = usersList.some(function(u) {
+    return (u.email || "").toLowerCase() === email;
+  });
+  if (emailTaken) return (regError.textContent = "Такой email уже зарегистрирован");
+
+  regError.textContent = "";
+
+  fetch(API_USERS, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name, email: email, password: pass })
+  })
+    .then(function(res) {
+      if (!res.ok) throw new Error("Ошибка API");
+      return res.json();
+    })
+    .then(function(user) {
+      usersList.push(user);
+      fillUsers(user.id);
+      enter(user); // сразу входим и создаём стартовые задачи
+    })
+    .catch(function() {
+      regError.textContent = "Ошибка сети. Пользователь не создан.";
+    });
+}
+
+/* ---------- стартовые задачи ---------- */
+
+// Если у пользователя ещё нет задач — создаём набор по умолчанию (один раз)
+function ensureTasks(user) {
+  var flag = "seeded_" + user.id;
+  var hasTasks = todos.some(function(t) { return String(t.userId) === String(user.id); });
+  if (localStorage.getItem(flag) || hasTasks) {
+    localStorage.setItem(flag, "1");
+    return Promise.resolve();
+  }
+  localStorage.setItem(flag, "1");
+
+  return Promise.all(SEED_TASKS.map(function(seed, i) {
+    var body = {
+      title: seed.title,
+      completed: false,
+      category: seed.category,
+      priority: seed.priority,
+      userId: user.id
+    };
+    return fetch(API_TODOS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(function(res) {
+        if (!res.ok) throw new Error("Ошибка API");
+        return res.json();
+      })
+      .catch(function() {
+        // API недоступен — создаём локально
+        body.id = String(Date.now() + i);
+        body.createdAt = new Date().toISOString();
+        return body;
+      });
+  })).then(function(created) {
+    created.forEach(function(t) { todos.push(t); });
+    save();
+  });
 }
 
 /* ---------- загрузка данных ---------- */
 
 function loadUsers() {
-  fetch(API_USERS)
+  return fetch(API_USERS)
     .then(function(res) {
       if (!res.ok) throw new Error("Ошибка загрузки юзеров");
       return res.json();
     })
     .then(function(data) {
       usersList = data;
-      loginUser.innerHTML = "";
-      usersList.forEach(function(user) {
-        var option = document.createElement("option");
-        option.value = user.id;
-        option.textContent = user.name;
-        loginUser.appendChild(option);
-      });
-
-      // если уже входили в этой вкладке — не просим пароль заново при обновлении
-      var savedId = sessionStorage.getItem("userId");
-      var saved = usersList.find(function(u) { return String(u.id) === String(savedId); });
-      if (saved) {
-        currentUser = saved;
-        showApp();
-      }
+      fillUsers();
     })
     .catch(function(err) {
       loginError.textContent = "Не удалось загрузить пользователей";
@@ -103,7 +227,7 @@ function loadUsers() {
 
 function loadTodos() {
   if (statusEl) statusEl.textContent = "Загрузка...";
-  fetch(API_TODOS)
+  return fetch(API_TODOS)
     .then(function(res) {
       if (!res.ok) throw new Error("Ошибка API");
       return res.json();
@@ -111,14 +235,19 @@ function loadTodos() {
     .then(function(data) {
       todos = data;
       save();
-      render();
       if (statusEl) statusEl.textContent = "";
     })
     .catch(function() {
       if (statusEl) statusEl.textContent = "API недоступен — локальные данные";
       todos = getSaved() || [];
-      render();
     });
+}
+
+// если уже входили в этой вкладке — не просим пароль заново при обновлении
+function restoreSession() {
+  var savedId = sessionStorage.getItem("userId");
+  var saved = usersList.find(function(u) { return String(u.id) === String(savedId); });
+  if (saved) enter(saved);
 }
 
 /* ---------- задачи текущего пользователя ---------- */
@@ -313,6 +442,18 @@ function clearCompleted() {
 
 document.getElementById("addBtn").onclick = addTodo;
 
+// глазок: показать / скрыть пароль
+document.querySelectorAll(".eye").forEach(function(btn) {
+  btn.onclick = function() {
+    var field = document.getElementById(btn.dataset.target);
+    var show = field.type === "password";
+    field.type = show ? "text" : "password";
+    btn.textContent = show ? "🙈" : "👁";
+    btn.title = show ? "Скрыть пароль" : "Показать пароль";
+  };
+});
+
+// вход
 var loginBtn = document.getElementById("loginBtn");
 if (loginBtn) loginBtn.onclick = login;
 if (loginPass) loginPass.onkeydown = function(e) {
@@ -322,6 +463,30 @@ if (loginUser) loginUser.onchange = function() {
   loginError.textContent = "";
   loginPass.value = "";
 };
+// смена режима: имя <-> email, выбранный пользователь остаётся тем же
+if (loginMode) loginMode.onchange = function() {
+  var current = loginUser.value;
+  fillUsers(current);
+  loginError.textContent = "";
+};
+
+// регистрация
+document.getElementById("toRegister").onclick = function(e) {
+  e.preventDefault();
+  showRegister();
+};
+document.getElementById("toLogin").onclick = function(e) {
+  e.preventDefault();
+  showLogin();
+  fillUsers();
+};
+document.getElementById("regBtn").onclick = register;
+[regName, regEmail, regPass].forEach(function(el) {
+  el.onkeydown = function(e) {
+    if (e.key === "Enter") register();
+  };
+  el.oninput = function() { regError.textContent = ""; };
+});
 
 var logoutBtn = document.getElementById("logoutBtn");
 if (logoutBtn) logoutBtn.onclick = logout;
@@ -353,9 +518,8 @@ if (sortSelect) sortSelect.onchange = function(e) {
 };
 
 showLogin();
-loadUsers();
-loadTodos();
-
+// сначала грузим пользователей и задачи, потом восстанавливаем сессию
+Promise.all([loadUsers(), loadTodos()]).then(restoreSession);
 
 
 
