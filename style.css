@@ -59,7 +59,9 @@ select {
   color: var(--ink);
 }
 
-input::placeholder { color: #9aa8ac; }
+input { min-width: 0; text-overflow: ellipsis; }
+
+input::placeholder { color: #8a999d; opacity: 1; }
 
 input:focus,
 select:focus {
@@ -105,7 +107,7 @@ button.light:hover { background: #e3ecea; }
 
 .tools { align-items: center; justify-content: space-between; }
 
-.add input[type="text"],
+#app .add input[type="text"],
 .tools input[type="search"] { flex: 1 1 160px; min-width: 0; }
 
 #app .add input[type="text"] { flex-basis: 100%; }
@@ -113,6 +115,20 @@ button.light:hover { background: #e3ecea; }
 #app .add button { flex: 1 1 110px; }
 
 .tools select { flex: 0 0 auto; }
+
+.tools button { white-space: nowrap; flex: none; }
+
+#logoutBtn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.field-hint {
+  margin: -2px 2px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
 
 /* экраны входа и регистрации: поля в столбик */
 #login .add,
@@ -168,7 +184,10 @@ button.light:hover { background: #e3ecea; }
 .pass-wrap { position: relative; }
 
 .pass-wrap input {
+  display: block;
   width: 100%;
+  height: 42px;
+  flex: none;
   padding-right: 46px;
 }
 
@@ -209,6 +228,7 @@ button.light:hover { background: #e3ecea; }
 }
 
 .user-box {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
