@@ -173,3 +173,44 @@ button.light:hover { background: #f8bbd0; }
   display: block;
   box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* Добавили тень для объема */
 }
+
+
+/* ---- добавить в конец style.css ---- */
+
+/* поле пароля с глазком */
+.pass-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 140px;
+}
+
+.pass-wrap input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.pass-wrap .eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ссылки "Зарегистрироваться" / "Войти" */
+.switch {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.switch a {
+  color: inherit;
+  font-weight: 600;
+}
