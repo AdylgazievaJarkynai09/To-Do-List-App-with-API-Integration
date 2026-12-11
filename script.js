@@ -207,7 +207,8 @@ function register() {
 
 /* ---------- стартовые задачи ---------- */
 
-// Если у пользователя ещё нет задач — создаём набор по умолчанию (один раз)
+// Если у пользователя ещё нет задач — создаём набор по умолчанию (один раз).
+// Флаг "seeded_" ставим только если сервер принял все задачи.
 function ensureTasks(user) {
   var flag = "seeded_" + user.id;
   var hasTasks = todos.some(function(t) { return String(t.userId) === String(user.id); });
@@ -215,7 +216,8 @@ function ensureTasks(user) {
     localStorage.setItem(flag, "1");
     return Promise.resolve();
   }
-  localStorage.setItem(flag, "1");
+
+  var allOk = true;
 
   return Promise.all(SEED_TASKS.map(function(seed, i) {
     var body = {
@@ -231,17 +233,20 @@ function ensureTasks(user) {
       body: JSON.stringify(body)
     })
       .then(function(res) {
-        if (!res.ok) throw new Error("Ошибка API");
+        if (!res.ok) throw new Error("Ошибка API " + res.status);
         return res.json();
       })
-      .catch(function() {
+      .catch(function(err) {
         // API недоступен — создаём локально
+        console.log("Стартовая задача не сохранена на сервере:", err);
+        allOk = false;
         body.id = String(Date.now() + i);
         body.createdAt = new Date().toISOString();
         return body;
       });
   })).then(function(created) {
     created.forEach(function(t) { todos.push(t); });
+    if (allOk) localStorage.setItem(flag, "1");
     save();
   });
 }
@@ -313,7 +318,9 @@ function setFilter(category) {
   document.querySelectorAll(".tabs button").forEach(function(btn) {
     btn.classList.remove("active");
   });
-  event.target.classList.add("active");
+  if (typeof event !== "undefined" && event && event.target) {
+    event.target.classList.add("active");
+  }
   render();
 }
 
@@ -419,36 +426,51 @@ function addTodo() {
       userId: currentUser.id
     })
   })
-    .then(function(res) { return res.json(); })
+    .then(function(res) {
+      if (!res.ok) throw new Error("API " + res.status);
+      return res.json();
+    })
     .then(function(todo) {
+      if (String(todo.userId) !== String(currentUser.id)) {
+        throw new Error("сервер не сохранил userId");
+      }
       todos.push(todo);
       save();
       render();
       input.value = "";
       countChars();
     })
-    .catch(function() {
-      if (errorEl) errorEl.textContent = "Ошибка сети. Задача не сохранена.";
+    .catch(function(err) {
+      if (errorEl) errorEl.textContent = "Задача не сохранена: " + err.message;
     });
 }
 
-function sendPatch(todo) {
+// mockapi не пропускает PATCH из браузера (CORS), поэтому используем PUT
+function sendUpdate(todo) {
   fetch(API_TODOS + "/" + todo.id, {
-    method: "PATCH",
+    method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ completed: todo.completed })
-  }).catch(function() {});
+    body: JSON.stringify(todo)
+  })
+    .then(function(res) {
+      if (!res.ok) console.log("PUT не удался:", res.status);
+    })
+    .catch(function(e) { console.log("PUT ошибка:", e); });
 }
 
 function sendDelete(todo) {
-  fetch(API_TODOS + "/" + todo.id, { method: "DELETE" }).catch(function() {});
+  fetch(API_TODOS + "/" + todo.id, { method: "DELETE" })
+    .then(function(res) {
+      if (!res.ok) console.log("DELETE не удался:", res.status);
+    })
+    .catch(function(e) { console.log("DELETE ошибка:", e); });
 }
 
 function toggleTodo(todo) {
   todo.completed = !todo.completed;
   save();
   render();
-  sendPatch(todo);
+  sendUpdate(todo);
 }
 
 function deleteTodo(todo) {
@@ -463,7 +485,7 @@ function markAllDone() {
   var allDone = mine.every(function(t) { return t.completed; });
   mine.forEach(function(t) {
     t.completed = !allDone;
-    sendPatch(t);
+    sendUpdate(t);
   });
   save();
   render();
@@ -565,4 +587,3 @@ if (sortSelect) sortSelect.onchange = function(e) {
 showLogin();
 // сначала грузим пользователей и задачи, потом восстанавливаем сессию
 Promise.all([loadUsers(), loadTodos()]).then(restoreSession);
-
